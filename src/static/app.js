@@ -40,6 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  const sharedActivity = new URLSearchParams(window.location.search).get(
+    "activity",
+  );
+  if (sharedActivity) {
+    searchQuery = sharedActivity;
+    searchInput.value = sharedActivity;
+  }
 
   // Authentication state
   let currentUser = null;
@@ -498,6 +505,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Format the schedule using the new helper function
     const formattedSchedule = formatSchedule(details);
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set("activity", name);
+    shareUrl.hash = "";
+    const shareUrlString = shareUrl.toString();
+    const shareText = `Check out ${name} at Mergington High School!`;
+    const whatsappUrl =
+      `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrlString}`)}`.replace(
+        /&/g,
+        "&amp;",
+      );
+    const facebookUrl =
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrlString)}`.replace(
+        /&/g,
+        "&amp;",
+      );
+    const emailUrl =
+      `mailto:?subject=${encodeURIComponent(`Activity: ${name}`)}&body=${encodeURIComponent(`${shareText}\n${shareUrlString}`)}`.replace(
+        /&/g,
+        "&amp;",
+      );
 
     // Create activity tag
     const tagHtml = `
@@ -568,6 +595,12 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         `
         }
+      </div>
+      <div class="activity-card-sharing" role="group" aria-label="Share this activity">
+        <span>Share:</span>
+        <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="${facebookUrl}" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="${emailUrl}">Email</a>
       </div>
     `;
 
